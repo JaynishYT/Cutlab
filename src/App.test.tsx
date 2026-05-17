@@ -1,9 +1,13 @@
-import React from 'react';
+jest.mock('./utils/ffmpegBridge', () => ({
+  exportVideo: jest.fn().mockResolvedValue(new Blob()),
+}));
+
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+test('renders CutLab editor', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByText(/Cut/i)).toBeInTheDocument();
+  expect(screen.getByLabelText(/Import video/i)).toBeInTheDocument();
+  expect(screen.getByLabelText(/Seek timeline/i)).toBeInTheDocument();
 });

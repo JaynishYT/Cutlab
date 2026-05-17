@@ -1,46 +1,84 @@
-# Getting Started with Create React App
+# CutLab — Web-Based Video Editor
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+CutLab is a frontend-only, browser-based video editor built with **React 19**, **TypeScript**, **Zustand**, **Tailwind CSS**, and **FFmpeg.wasm**. It supports trim/split, filters, text overlays, stickers (emoji + GIPHY), background audio, speed control, transitions preview, timeline scrubbing, and MP4/WebM export.
 
-## Available Scripts
+## Requirements coverage
 
-In the project directory, you can run:
+| Feature | Status |
+|---------|--------|
+| Trim & split | Edit tab — trim sliders + split at playhead |
+| Filters | Filters tab — live CSS preview + FFmpeg on export |
+| Text overlay | Text tab — content, size, color, rotation |
+| Stickers | Emoji grid + GIPHY search/trending |
+| Transitions | Fade / slide / wipe preview |
+| Background audio | Sample tracks + timeline + volume/fade |
+| Speed control | 0.5x–2x playback & export |
+| Export | 720p/1080p MP4 or WebM via FFmpeg.wasm |
+| Timeline | Playhead scrubber, video/audio/text/sticker tracks |
+| State management | Zustand + zundo (undo history) |
+| TypeScript | All source in TypeScript |
+| Tests | Jest + React Testing Library |
 
-### `npm start`
+## Setup
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```bash
+cd cutlab
+npm install
+cp .env.example .env
+# Add your GIPHY API key to .env
+npm start
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+### Environment variables
 
-### `npm test`
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `REACT_APP_GIPHY_API_KEY` | For GIPHY stickers | Free key from [GIPHY Developers](https://developers.giphy.com/) |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Restart `npm start` after changing `.env`.
 
-### `npm run build`
+## Architecture
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```
+src/
+├── App.tsx              # Shell: import, export, layout
+├── components/          # TopBar, SidePanel, VideoPreview, LayerPanel, TimelineBar, ExportModal
+├── store/useEditorStore.ts   # Zustand + zundo global state
+├── utils/
+│   ├── giphy.ts         # Sticker API
+│   ├── filters.ts       # CSS + FFmpeg filter maps
+│   └── ffmpegBridge.ts  # FFmpeg.wasm export pipeline
+└── constants/           # Sample audio, transitions, emoji list
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+**Export flow:** User video `File` → FFmpeg.wasm (`trim`, `filter`, `speed`, `scale`) → download blob.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+**Preview:** HTML5 `<video>` + absolutely positioned overlay layers. Filters applied via CSS `filter`.
 
-### `npm run eject`
+## Scripts
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+| Command | Description |
+|---------|-------------|
+| `npm start` | Development server |
+| `npm run build` | Production build |
+| `npm test` | Run unit tests |
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Assumptions & limitations
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+- **Frontend-only:** No server storage or cloud rendering (per assignment scope).
+- **Export:** Applies trim, filter, and speed; text/sticker burn-in is preview-only (overlay compositing on export is a future enhancement).
+- **GIPHY:** Requires valid API key and network access.
+- **FFmpeg.wasm:** First export downloads ~25MB WASM from CDN; may be slow on low-end devices.
+- **Remotion** is listed as an optional dependency for future programmatic compositions.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Future extensions
 
-## Learn More
+- Canvas/WebCodecs compositing for overlay burn-in on export
+- Remotion compositions for advanced animations
+- Custom audio upload and waveform UI
+- Keyboard shortcuts and full WCAG audit
+- Social share API integration
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## License
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+MIT — academic / portfolio use.
